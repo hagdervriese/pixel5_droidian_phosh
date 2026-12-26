@@ -12,6 +12,7 @@ IMAGE_NAME="${IMAGE_NAME:-droidian-redfin-builder:trixie}"
 KERNEL_REPO="${KERNEL_REPO:-https://github.com/hagdervriese/android_kernel_google_redbull.git}"
 KERNEL_BRANCH="${KERNEL_BRANCH:-halium-14}"
 KERNEL_DEFCONFIG="${KERNEL_DEFCONFIG:-halium_redfin_defconfig}"
+KERNEL_LTO_MODE="${KERNEL_LTO_MODE:-auto}" # auto (<20 GiB RAM -> thin), thin, or full
 CLANG_BRANCH="${CLANG_BRANCH:-android12L-gsi}"
 CLANG_REVISION="${CLANG_REVISION:-r416183b}"
 BUILD_TOOLS_BRANCH="${BUILD_TOOLS_BRANCH:-main-kernel-build-2023}"
@@ -70,11 +71,33 @@ clone_tool_if_missing \
     "android13-gsi" \
     "${TOOLS_DIR}/avb"
 
-# 2. Fetch or update kernel source (supports git URL + branch, or local git/source dir)
-WANTED_META="${KERNEL_REPO}|${KERNEL_BRANCH}|${KERNEL_DEFCONFIG}"
+# 2. Resolve LTO mode & job concurrency based on host RAM (Full LTO needs ~12-16 GiB RAM at link-vmlinux)
+MEM_TOTAL_KB="$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null || echo 0)"
+MEM_TOTAL_GIB=$(( MEM_TOTAL_KB / 1024 / 1024 ))
+if [[ "${KERNEL_LTO_MODE}" == "auto" ]]; then
+    if (( MEM_TOTAL_GIB < 20 )); then
+        RESOLVED_LTO_MODE="thin"
+    else
+        RESOLVED_LTO_MODE="full"
+    fi
+else
+    RESOLVED_LTO_MODE="${KERNEL_LTO_MODE}"
+fi
+
+NCPU="$(nproc --all)"
+BUILD_JOBS="${NCPU}"
+if (( MEM_TOTAL_GIB > 0 && MEM_TOTAL_GIB < 12 )); then
+    SAFE_JOBS=$(( MEM_TOTAL_GIB / 2 ))
+    (( SAFE_JOBS < 2 )) && SAFE_JOBS=2
+    (( SAFE_JOBS < BUILD_JOBS )) && BUILD_JOBS="${SAFE_JOBS}"
+fi
+echo ">>> Host RAM: ~${MEM_TOTAL_GIB} GiB | LTO mode: ${RESOLVED_LTO_MODE} | Build jobs: ${BUILD_JOBS}/${NCPU}"
+
+# 3. Fetch or update kernel source (supports git URL + branch, or local git/source dir)
+WANTED_META="${KERNEL_REPO}|${KERNEL_BRANCH}|${KERNEL_DEFCONFIG}|${RESOLVED_LTO_MODE}"
 PREV_META="$(cat "${META_FILE}" 2>/dev/null || true)"
 if [[ "${PREV_META}" != "${WANTED_META}" ]]; then
-    echo ">>> Kernel source/config changed; cleaning ${KERNEL_OBJ}..."
+    echo ">>> Kernel source/config/LTO mode changed; cleaning ${KERNEL_OBJ}..."
     rm -rf "${KERNEL_OBJ}"
     mkdir -p "${KERNEL_OBJ}"
 fi
@@ -111,6 +134,8 @@ PODMAN_ARGS+=(
     -v "${KERNEL_SRC_MOUNT}:/kernel-src:ro"
     -e "KERNEL_DEFCONFIG=${KERNEL_DEFCONFIG}"
     -e "CLANG_REVISION=${CLANG_REVISION}"
+    -e "RESOLVED_LTO_MODE=${RESOLVED_LTO_MODE}"
+    -e "BUILD_JOBS=${BUILD_JOBS}"
 )
 
 echo ">>> Compiling Pixel 5 kernel (${KERNEL_DEFCONFIG}) inside ${IMAGE_NAME}..."
@@ -163,9 +188,14 @@ podman run "${PODMAN_ARGS[@]}" "${IMAGE_NAME}" bash -euo pipefail -c '
         "DTC_EXT=${DTC_EXT}"
     )
 
-    echo ">>> [1/4] Configuring & compiling kernel (${KERNEL_DEFCONFIG})..."
+    echo ">>> [1/4] Configuring & compiling kernel (${KERNEL_DEFCONFIG}, LTO=${RESOLVED_LTO_MODE}, -j${BUILD_JOBS})..."
     PATH="${KBUILD_PATH}" make -C /kernel-src "${MAKE_OPTS[@]}" "${KERNEL_DEFCONFIG}"
-    PATH="${KBUILD_PATH}" make -C /kernel-src "${MAKE_OPTS[@]}" -j"$(nproc --all)"
+    if [[ "${RESOLVED_LTO_MODE}" == "thin" ]]; then
+        echo ">>> Enabling CONFIG_THINLTO=y to prevent OOM during link-vmlinux on <20 GiB RAM hosts..."
+        /kernel-src/scripts/config --file "${KERNEL_OBJ}/.config" --enable THINLTO
+        PATH="${KBUILD_PATH}" make -C /kernel-src "${MAKE_OPTS[@]}" olddefconfig
+    fi
+    PATH="${KBUILD_PATH}" make -C /kernel-src "${MAKE_OPTS[@]}" -j"${BUILD_JOBS}"
     PATH="${KBUILD_PATH}" make -C /kernel-src "${MAKE_OPTS[@]}" \
         INSTALL_MOD_STRIP=1 INSTALL_MOD_PATH="/tmp/mod-install" modules_install
 
