@@ -85,7 +85,7 @@ podman run "${PODMAN_ARGS[@]}" "${IMAGE_NAME}" bash -euo pipefail -c '
     OUT_DIR="/work/out/flash"
     mkdir -p "${OUT_DIR}"
 
-    if [[ ! -f "${INITRD_IN}" ]]; then
+    if [[ ! -f "${INITRD_IN}" ]] || ! gzip -t "${INITRD_IN}" >/dev/null 2>&1; then
         DEB_PATH="$(find /work/workdir/initrd -maxdepth 1 -name "linux-initramfs-halium-generic*.deb" | head -n 1)"
         if [[ -z "${DEB_PATH}" ]]; then
             echo "ERROR: Missing linux-initramfs-halium-generic .deb in /work/workdir/initrd" >&2
@@ -93,13 +93,14 @@ podman run "${PODMAN_ARGS[@]}" "${IMAGE_NAME}" bash -euo pipefail -c '
         fi
         TMP_EXT="$(mktemp -d /tmp/initrd-deb.XXXXXX)"
         dpkg-deb -x "${DEB_PATH}" "${TMP_EXT}"
-        FOUND="$(find "${TMP_EXT}" -type f -name "initrd.img-halium-generic*" | head -n 1)"
+        FOUND="$(find "${TMP_EXT}" -type f -name "initrd.img-halium-generic" | head -n 1)"
         if [[ -z "${FOUND}" ]]; then
             echo "ERROR: initrd.img-halium-generic not found inside ${DEB_PATH}" >&2
             exit 1
         fi
         cp -f "${FOUND}" "${INITRD_IN}"
         rm -rf "${TMP_EXT}"
+        gzip -t "${INITRD_IN}"
         echo "    Extracted ${INITRD_IN}"
     fi
 
