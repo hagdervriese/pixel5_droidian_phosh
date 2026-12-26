@@ -1,0 +1,44 @@
+Source: adaptation-google-redfin
+Maintainer: Pixel 5 Droidian Port <redfin@local>
+Section: metapackages
+Priority: optional
+Build-Depends: debhelper (>= 13)
+Standards-Version: 4.6.2
+
+Package: adaptation-google-redfin
+Architecture: all
+Provides: pinhole
+Depends: ${misc:Depends},
+         adaptation-hybris-api34-phone,
+         android-system-gsi-34,
+         adaptation-google-redfin-configs (= ${binary:Version}),
+         linux-modules-google-redfin,
+         droidian-camera (>= 17),
+         qml6-module-qtquick,
+         qml6-module-qtquick-controls,
+         qml6-module-qtquick-layouts,
+         qml6-module-qtquick-window,
+         qml6-module-qtquick-templates,
+         qml6-module-qtquick-effects,
+         qml6-module-qtquick-shapes,
+         qml6-module-qtquick-dialogs,
+         qml6-module-qtqml,
+         qml6-module-qtqml-models,
+         qml6-module-qtqml-workerscript,
+         qml6-module-qtcore,
+         qml6-module-qt-labs-folderlistmodel,
+         libgbinder (>= 1.1.45),
+         nfcd,
+         nfcd-binder-plugin (>= 1.2.2),
+         python3
+Description: Droidian Halium 14 (api34) adaptation metapackage for Google Pixel 5 (redfin)
+ Installs the Droidian API 34 Hybris phone stack, Pixel 5 kernel modules,
+ and hardware adaptation configuration for the Google Pixel 5 (redfin).
+
+Package: adaptation-google-redfin-configs
+Architecture: all
+Depends: ${misc:Depends},
+         python3
+Description: Hardware adaptation configs and services for Google Pixel 5 (redfin)
+ Clean-room udev rules, Droidian vendor overlays, systemd services, Phosh
+ display tuning, and boot-time Halium 14 compatibility prep for Pixel 5 (redfin).

@@ -1,0 +1,14 @@
+[Unit]
+Description=Pixel 5 Halium 14 Vendor Init Prep
+DefaultDependencies=no
+Requires=android-mount.service
+After=android-mount.service
+Before=lxc@android.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/share/pixel5/halium-prep.sh
+
+[Install]
+RequiredBy=lxc@android.service

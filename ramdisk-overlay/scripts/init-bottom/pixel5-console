@@ -1,0 +1,8 @@
+#!/bin/sh
+# Pixel 5 bootloader appends console=null to /proc/cmdline, causing
+# /dev/console to return ENODEV and klibc run-init / switch_root to fail.
+if [ -c "${rootmnt}/dev/tty0" ] && [ -c "${rootmnt}/dev/console" ]; then
+    mount --bind "${rootmnt}/dev/tty0" "${rootmnt}/dev/console" || true
+elif [ -c "${rootmnt}/dev/null" ] && [ -c "${rootmnt}/dev/console" ]; then
+    mount --bind "${rootmnt}/dev/null" "${rootmnt}/dev/console" || true
+fi

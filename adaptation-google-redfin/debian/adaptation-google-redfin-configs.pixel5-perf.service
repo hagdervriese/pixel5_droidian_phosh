@@ -1,0 +1,12 @@
+[Unit]
+Description=Pixel 5 schedutil & cpuset Smoothness Tuner
+After=lxc@android.service dbus.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /usr/share/pixel5/perf-tune.py
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

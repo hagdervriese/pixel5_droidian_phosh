@@ -1,0 +1,40 @@
+From: Pixel 5 Droidian Port
+Subject: [PATCH] binder_nfc_adapter: avoid ST21NFC AIDL coreInitialized/prediscover wake race
+
+On Pixel 5 (ST21NFC / ST54J AIDL HAL), calling coreInitialized()/prediscover()
+from binder_nfc_adapter_nci_check() while libncicore is transitioning
+RFST_IDLE -> INIT during adapter re-open races with CORE_RESET_CMD, causing
+the ST54J controller to reject RF_DISCOVER_CMD with STATUS_REJECTED and leave
+NFC stuck in Mode=0/Idle on alternating wake cycles.
+
+Skip the redundant binder_nfc_adapter_nci_check() calls and let NciAdapter
+drive the NCI state machine cleanly.
+
+--- a/src/binder_nfc_adapter.c
++++ b/src/binder_nfc_adapter.c
+@@ -467,23 +467,8 @@
+ binder_nfc_adapter_nci_check(
+     BinderNfcAdapter* self)
+ {
+-    NciCore* nci = self->adapter.nci;
+-
+-    if (self->power_on && self->need_power && !self->pending_tx) {
+-        if (nci->current_state == NCI_RFST_IDLE &&
+-            nci->next_state == NCI_RFST_IDLE) {
+-            if (!self->core_initialized) {
+-                self->core_initialized = TRUE;
+-                self->pending_tx = binder_nfc_api_core_initialized(self->api,
+-                    binder_nfc_adapter_core_initialized_complete, NULL, self);
+-            } else {
+-                /* This includes both first time initialization and the case
+-                 * when NCI state machine has switched to IDLE by itself. */
+-                self->pending_tx = binder_nfc_api_prediscover(self->api,
+-                    binder_nfc_adapter_prediscover_complete, NULL, self);
+-            }
+-        }
+-    }
++    /* Avoid ST21NFC AIDL HAL race with concurrent CORE_RESET_CMD on wake. */
++    (void)self;
+ }
+ 
+ static

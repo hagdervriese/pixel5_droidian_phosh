@@ -1,0 +1,27 @@
+{{- $architecture := or .architecture "arm64" -}}
+{{- $apilevel := or .apilevel "34" -}}
+{{- $variant := or .variant "phone" -}}
+{{- $version := or .version "next" -}}
+{{- $droidian_version := or .droidian_version "101" -}}
+{{- $use_internal_repository := or .use_internal_repository "yes" -}}
+{{- $hostname := or .hostname "pixel5" -}}
+
+architecture: {{ $architecture }}
+
+actions:
+  - action: recipe
+    description: Build official Droidian 101 Trixie Phosh api34 base rootfs
+    recipe: rootfs-templates/droidian_phosh.yaml
+    variables:
+      architecture: {{ $architecture }}
+      apilevel: {{ $apilevel }}
+      variant: {{ $variant }}
+      version: {{ $version }}
+      droidian_version: {{ $droidian_version }}
+      use_internal_repository: {{ $use_internal_repository }}
+      hostname: {{ $hostname }}
+
+  - action: pack
+    description: Cache base Droidian 101 api34 Phosh rootfs tarball for fast device rebuilds
+    file: cache/base-droidian101-api34-phosh.tar.gz
+    compression: gz

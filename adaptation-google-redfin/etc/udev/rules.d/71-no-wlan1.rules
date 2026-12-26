@@ -1,0 +1,3 @@
+ACTION=="add", SUBSYSTEM=="net", KERNEL=="wlan1", ENV{NM_UNMANAGED}="1"
+ACTION=="add", SUBSYSTEM=="net", KERNEL=="p2p0", ENV{NM_UNMANAGED}="1"
+ACTION=="add", SUBSYSTEM=="net", KERNEL=="wifi-aware0", ENV{NM_UNMANAGED}="1"

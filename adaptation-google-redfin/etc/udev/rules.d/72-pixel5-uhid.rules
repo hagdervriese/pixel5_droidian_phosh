@@ -1,0 +1,4 @@
+# Allow BlueZ bluetoothd (running as root without CAP_DAC_OVERRIDE in Debian
+# Trixie's hardened bluetooth.service) to open /dev/uhid for BLE HID (HoG)
+# mice and keyboards while preserving group access for Android system (1000).
+KERNEL=="uhid", OWNER="root", GROUP="system", MODE="0660"

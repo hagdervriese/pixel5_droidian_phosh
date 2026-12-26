@@ -1,0 +1,7 @@
+# Prevent systemd-logind uaccess (70-uaccess.rules / 73-seat-late.rules) from
+# granting the desktop user direct rw ACLs on internal Qualcomm Spectra camera,
+# Venus vidc, and media nodes. Otherwise GStreamer (media-hub / thumbnailer)
+# opens and closes /dev/v4l-subdev* via libgstvideo4linux2, invoking
+# cam_sensor_shutdown() and breaking Android camera HAL probe/active sessions.
+SUBSYSTEM=="video4linux", ENV{ID_BUS}!="usb", TAG-="uaccess"
+SUBSYSTEM=="media", ENV{ID_BUS}!="usb", TAG-="uaccess"

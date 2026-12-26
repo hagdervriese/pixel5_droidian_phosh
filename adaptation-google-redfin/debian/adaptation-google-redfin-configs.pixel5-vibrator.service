@@ -1,0 +1,12 @@
+[Unit]
+Description=Pixel 5 DRV2624 Vibrator uinput FF Bridge for feedbackd
+After=pixel5-halium-prep.service systemd-udevd.service
+Before=phosh.service
+
+[Service]
+Type=simple
+ExecStart=/usr/share/pixel5/vibrator-uinput.py
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

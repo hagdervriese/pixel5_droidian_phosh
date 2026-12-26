@@ -1,0 +1,11 @@
+#!/usr/bin/make -f
+
+%:
+	dh $@
+
+override_dh_installsystemd:
+	dh_installsystemd -padaptation-google-redfin-configs --name=pixel5-halium-prep --no-start --no-stop-on-upgrade --no-restart-on-upgrade pixel5-halium-prep.service
+	dh_installsystemd -padaptation-google-redfin-configs --name=pixel5-wlan --no-start --no-stop-on-upgrade --no-restart-on-upgrade pixel5-wlan.service
+	dh_installsystemd -padaptation-google-redfin-configs --name=pixel5-jack-stub --no-start --no-stop-on-upgrade --no-restart-on-upgrade pixel5-jack-stub.service
+	dh_installsystemd -padaptation-google-redfin-configs --name=pixel5-vibrator --no-start --no-stop-on-upgrade --no-restart-on-upgrade pixel5-vibrator.service
+	dh_installsystemd -padaptation-google-redfin-configs --name=pixel5-perf --no-start --no-stop-on-upgrade --no-restart-on-upgrade pixel5-perf.service

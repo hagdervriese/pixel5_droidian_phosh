@@ -1,0 +1,7 @@
+# Protect Halium 14 (api34) and Pixel 5 packages from being force-downgraded
+# by /etc/apt/preferences.d/10-droidian (which sets Pin-Priority: 1002, >1000).
+# Priority 500 prevents APT and GNOME Software from ever downgrading newer
+# installed versions while still permitting genuine future upgrades.
+Package: adaptation-hybris-common adaptation-hybris-phone adaptation-hybris-api34 adaptation-hybris-api34-phone adaptation-hybris-devtools droidian-quirks-api34 android-system-gsi-34 droidian-apex-manager lxc-android libgbinder libgbinder-tools nfcd-binder-plugin droidian-camera
+Pin: release o=Droidian
+Pin-Priority: 500

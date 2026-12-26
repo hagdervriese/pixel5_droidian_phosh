@@ -1,0 +1,29 @@
+# Build outputs, downloaded upstream repos, and intermediate workdirs
+out/
+workdir/
+work/
+.debos-*
+*.img
+*.raw
+*.zip
+*.tar.xz
+*.tar.gz
+*.deb
+*.buildinfo
+*.changes
+*.ddeb
+*.udeb
+*.dsc
+
+# Never commit personal SSH keys or private secrets
+*id_ed25519*
+*id_rsa*
+*.pem
+*.key
+authorized_keys
+
+# Editor / Python artifacts
+__pycache__/
+*.pyc
+.DS_Store
+*~

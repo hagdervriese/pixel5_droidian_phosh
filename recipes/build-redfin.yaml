@@ -1,0 +1,69 @@
+{{- $architecture := or .architecture "arm64" -}}
+{{- $inject_ssh := or .inject_ssh "0" -}}
+
+architecture: {{ $architecture }}
+
+actions:
+  - action: unpack
+    description: Unpack cached Droidian 101 Trixie Phosh api34 base rootfs
+    file: cache/base-droidian101-api34-phosh.tar.gz
+    compression: gz
+
+  - action: overlay
+    description: Refresh local internal APT repository with latest Pixel 5 packages
+    source: apt
+    destination: /var/lib/droidian-internal-repository
+
+  - action: apt
+    chroot: true
+    description: Install Pixel 5 adaptation packages, camera v17, NFC AIDL, and SSH
+    update: true
+    packages:
+      - linux-modules-google-redfin
+      - adaptation-google-redfin-configs
+      - adaptation-google-redfin
+      - libgbinder
+      - libgbinder-tools
+      - nfcd-binder-plugin
+      - droidian-camera
+      - openssh-server
+
+  - action: run
+    description: Enable Pixel 5 systemd units and compile GSettings schemas
+    chroot: true
+    command: |
+      set -eu
+      systemctl enable pixel5-halium-prep.service || true
+      systemctl enable pixel5-wlan.service || true
+      systemctl enable pixel5-jack-stub.service || true
+      systemctl enable pixel5-vibrator.service || true
+      systemctl enable pixel5-perf.service || true
+      systemctl enable ssh.service || true
+      glib-compile-schemas /usr/share/glib-2.0/schemas/ || true
+
+{{ if eq $inject_ssh "1" }}
+  - action: run
+    description: Inject local debug SSH public key into test image (never in git or deb)
+    chroot: false
+    command: |
+      set -eu
+      if [ -f /inputs/debug_id_ed25519.pub ]; then
+        install -d -m 700 "${ROOTDIR}/root/.ssh" "${ROOTDIR}/home/droidian/.ssh"
+        cat /inputs/debug_id_ed25519.pub >> "${ROOTDIR}/root/.ssh/authorized_keys"
+        cat /inputs/debug_id_ed25519.pub >> "${ROOTDIR}/home/droidian/.ssh/authorized_keys"
+        chmod 600 "${ROOTDIR}/root/.ssh/authorized_keys" "${ROOTDIR}/home/droidian/.ssh/authorized_keys"
+      fi
+{{ end }}
+
+  - action: recipe
+    description: Polish Droidian rootfs
+    recipe: rootfs-templates/recipes/polish.yaml
+    variables:
+      architecture: {{ $architecture }}
+      image: userdata.img
+      output_type: image
+
+  - action: run
+    description: Generate Droidian-native LVM sparse userdata.img
+    chroot: false
+    script: /work/scripts/make-lvm-userdata.sh

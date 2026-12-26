@@ -1,0 +1,61 @@
+adaptation-google-redfin (0.1.6) trixie; urgency=medium
+
+  * Prevent mobile-power-saver from freezing droidian-camera or pinning Phosh
+    to slow little cores via 20_pixel5_mps.gschema.override.
+  * Add droidian-camera idle-inhibit launcher wrapper so screen never auto-sleeps
+    during video recording while preserving manual Power-button lock.
+  * Add event-driven pixel5-perf.service to restore Pixel 5 schedutil rate
+    limits (up=500us, down=20000us, hispeed_freq) on screen wake and keep
+    Phosh & foreground apps on all 8 cores (0-7) for smooth scrolling.
+
+ -- Pixel 5 Droidian Port <redfin@local>  Sat, 26 Dec 2026 10:30:00 +0100
+
+adaptation-google-redfin (0.1.5) trixie; urgency=medium
+
+  * Auto-power and start NFC Initiator polling via nfcd-start-poll.sh in
+    nfcd.service.d/90-pixel5.conf.
+  * Add /etc/apt/preferences.d/99-pixel5-api34-protect (Pin-Priority: 500) so
+    Droidian's 1002 pin never force-downgrades api34, libgbinder 1.1.45,
+    nfcd-binder-plugin 1.2.2, or droidian-camera 17.
+  * Require droidian-camera (>= 17) with QML6 runtime modules and declare
+    Provides: pinhole to satisfy droidian-phosh-full cleanly.
+
+ -- Pixel 5 Droidian Port <redfin@local>  Sat, 26 Dec 2026 09:35:00 +0100
+
+adaptation-google-redfin (0.1.4) trixie; urgency=medium
+
+  * Bind-mount Pixel 5 touch-stream-restore.table (phone=0 dB instead of -15 dB)
+    so voice calls start at full earpiece loudness instead of step 1/7.
+
+ -- Pixel 5 Droidian Port <redfin@local>  Fri, 25 Dec 2026 19:26:00 +0100
+
+adaptation-google-redfin (0.1.3) trixie; urgency=medium
+
+  * Keep core services alive across live .deb upgrades (--no-stop-on-upgrade).
+  * Set /dev/uhid to root:system 0660 so hardened BlueZ bluetoothd can attach
+    BLE HID (HoG) mice and keyboards.
+  * Fix aarch64 struct ff_effect alignment and _IOW ioctl numbers in
+    vibrator-uinput.py so feedbackd haptics drive the DRV2624 LRA cleanly.
+  * Add nfcd.service.d/90-pixel5.conf for ST21NFC AIDL HAL (/dev/binder).
+
+ -- Pixel 5 Droidian Port <redfin@local>  Fri, 25 Dec 2026 18:35:00 +0100
+
+adaptation-google-redfin (0.1.2) trixie; urgency=medium
+
+  * Add factory Bluetooth MAC helper (droid-get-bt-address.sh) for bluebinder.
+  * Add clean-room DRV2624 uinput FF_RUMBLE haptics bridge for feedbackd.
+  * Bind-mount Pixel 5 oFono binder.conf (radioInterface=1.5) at boot.
+
+ -- Pixel 5 Droidian Port <redfin@local>  Fri, 25 Dec 2026 18:10:00 +0100
+
+adaptation-google-redfin (0.1.1) trixie; urgency=medium
+
+  * Add Linux 4.19 loop-device EAGAIN retry wrapper for android-mount APEXes.
+
+ -- Pixel 5 Droidian Port <redfin@local>  Fri, 25 Dec 2026 17:41:00 +0100
+
+adaptation-google-redfin (0.1.0) trixie; urgency=medium
+
+  * Initial Halium 14 (api34) Droidian + Phosh adaptation for Google Pixel 5 (redfin).
+
+ -- Pixel 5 Droidian Port <redfin@local>  Fri, 25 Dec 2026 12:50:00 +0100

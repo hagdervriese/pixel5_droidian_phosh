@@ -1,0 +1,12 @@
+[Unit]
+Description=Pixel 5 Load qcacld-3.0 Wi-Fi Driver
+After=lxc@android.service NetworkManager.service
+Wants=lxc@android.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/share/pixel5/wlan-load.sh
+
+[Install]
+WantedBy=multi-user.target
