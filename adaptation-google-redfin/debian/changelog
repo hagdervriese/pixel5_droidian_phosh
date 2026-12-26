@@ -1,3 +1,11 @@
+adaptation-google-redfin (0.1.7) trixie; urgency=medium
+
+  * Add ModemManager.service.d/20-pixel5-after-ofono.conf ordering ofono2mm
+    after ofono.service and lxc@android.service and waiting briefly for
+    SimManager Present=true so cold boots do not stall in state=failed.
+
+ -- Pixel 5 Droidian Port <redfin@local>  Sat, 26 Dec 2026 20:28:00 +0100
+
 adaptation-google-redfin (0.1.6) trixie; urgency=medium
 
   * Prevent mobile-power-saver from freezing droidian-camera or pinning Phosh
