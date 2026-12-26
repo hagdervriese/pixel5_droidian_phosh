@@ -3,14 +3,25 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IMAGE_NAME="${IMAGE_NAME:-droidian-redfin-builder:trixie}"
-UT_DEVICE_TAR="${UT_DEVICE_TAR:-${HOME}/p5Projects/ubPorts/port/out/device_redfin.tar.xz}"
+CONTAINER_NAME="${CONTAINER_NAME:-}"
+UT_DEVICE_TAR="${UT_DEVICE_TAR:-${ROOT_DIR}/workdir/kernel-out/device_redfin.tar.xz}"
 APT_DIR="${ROOT_DIR}/workdir/local-apt"
+
+if [[ ! -f "${UT_DEVICE_TAR}" ]]; then
+    echo "ERROR: Missing kernel modules tarball: ${UT_DEVICE_TAR}" >&2
+    echo "Run ./scripts/build-kernel.sh first or set UT_DEVICE_TAR=/path/to/device_redfin.tar.xz" >&2
+    exit 1
+fi
 
 mkdir -p "${APT_DIR}" "${ROOT_DIR}/workdir/build-deb"
 
 echo ">>> Building adaptation-google-redfin & linux-modules-google-redfin .debs inside ${IMAGE_NAME}..."
 
-podman run --rm \
+PODMAN_ARGS=(--rm)
+if [[ -n "${CONTAINER_NAME}" ]]; then
+    PODMAN_ARGS+=(--name "${CONTAINER_NAME}")
+fi
+podman run "${PODMAN_ARGS[@]}" \
     -v "${ROOT_DIR}:/work" \
     -v "${UT_DEVICE_TAR}:/inputs/device_redfin.tar.xz:ro" \
     "${IMAGE_NAME}" \

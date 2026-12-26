@@ -3,6 +3,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IMAGE_NAME="${IMAGE_NAME:-droidian-redfin-builder:trixie}"
+CONTAINER_NAME="${CONTAINER_NAME:-}"
 TEMPLATES_DIR="${ROOT_DIR}/workdir/rootfs-templates"
 CACHE_TAR="${ROOT_DIR}/workdir/cache/base-droidian101-api34-phosh.tar.gz"
 SSH_PUB="${SSH_PUB:-${HOME}/p5Projects/shared/scripts/debug_id_ed25519.pub}"
@@ -23,10 +24,11 @@ cp -f "${ROOT_DIR}/recipes/build-redfin.yaml" "${ROOT_DIR}/workdir/build-redfin.
 # Stage 1: Build & cache official Droidian 101 Trixie api34 Phosh base tarball (once)
 if [ "${REBUILD_BASE}" = "1" ] || [ ! -f "${CACHE_TAR}" ]; then
     echo ">>> Stage 1: Building cached Droidian 101 api34 Phosh base tarball..."
-    podman run --rm \
-        --device /dev/kvm \
-        -v "${ROOT_DIR}:/work" \
-        -w /work/workdir \
+    STAGE1_ARGS=(--rm --device /dev/kvm -v "${ROOT_DIR}:/work" -w /work/workdir)
+    if [[ -n "${CONTAINER_NAME}" ]]; then
+        STAGE1_ARGS+=(--name "${CONTAINER_NAME}")
+    fi
+    podman run "${STAGE1_ARGS[@]}" \
         "${IMAGE_NAME}" \
         debos \
         --fakemachine-backend=kvm \
@@ -52,6 +54,9 @@ PODMAN_ARGS=(
     -v "${ROOT_DIR}:/work"
     -w /work/workdir
 )
+if [[ -n "${CONTAINER_NAME}" ]]; then
+    PODMAN_ARGS+=(--name "${CONTAINER_NAME}")
+fi
 
 if [ "${INJECT_SSH}" = "1" ] && [ -f "${SSH_PUB}" ]; then
     PODMAN_ARGS+=(-v "${SSH_PUB}:/inputs/debug_id_ed25519.pub:ro")

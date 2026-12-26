@@ -34,33 +34,38 @@ All hardware subsystems have been verified on physical Google Pixel 5 (`redfin`)
 ## Prerequisites
 
 1. **Unlocked Google Pixel 5 (`redfin`)** running stock **Android 14 (`UP1A.231105.001.B2`)** so `vendor`, `dtbo`, `modem`, `radio`, and bootloader match.
-2. **Host Linux PC** with `/dev/kvm`, rootless `podman`, `fastboot`, `python3`, `git`, and `mkbootimg`.
-3. **Verified Halium 14 Linux 4.19 kernel build** from [android_kernel_google_redbull (`halium-14`, commit `2a607fea5`)](https://github.com/hagdervriese/android_kernel_google_redbull/tree/halium-14), providing `boot.img`, `vendor_boot.img`, `vbmeta.img`, and the compiled kernel modules tarball `device_redfin.tar.xz` (for example produced by [ubuntu-touch-redfin](https://github.com/hagdervriese/ubuntu-touch-redfin) or an equivalent Halium kernel build), passed via `UT_FLASH_DIR` and `UT_DEVICE_TAR`.
+2. **Host Linux PC** with `/dev/kvm`, rootless `podman`, `fastboot`, `python3`, and `git` (no host `mkbootimg` or `dpkg-deb` required — all packaging runs inside the builder container).
+3. **Kernel source (built standalone by `./scripts/build-kernel.sh`):** defaults to [android_kernel_google_redbull (`halium-14`)](https://github.com/hagdervriese/android_kernel_google_redbull/tree/halium-14) (`KERNEL_REPO` / `KERNEL_BRANCH` configurable), or pass prebuilt kernel outputs via `UT_FLASH_DIR` and `UT_DEVICE_TAR`.
 
 ---
 
 ## Reproducible Build
 
 ```bash
-# 1. Build the Debian Trixie containerized toolchain (debos + KVM + arm64 cross-compiler)
+# 1. Build the Debian Trixie containerized toolchain (debos + KVM + arm64 cross-compiler + kernel tools)
 ./scripts/build-container.sh
 
-# 2. Cross-compile upstream nfcd-binder-plugin 1.2.2 (AIDL + ST21NFC wake-cycle fix)
+# 2. Build the Halium 14 Linux 4.19 kernel, first-stage vendor_ramdisk, vbmeta, and modules tarball
+#    (outputs to workdir/kernel-out/; override KERNEL_REPO / KERNEL_BRANCH for custom kernels)
+./scripts/build-kernel.sh
+
+# 3. Cross-compile upstream nfcd-binder-plugin 1.2.2 (AIDL + ST21NFC wake-cycle fix)
 ./scripts/build-nfcd-plugin.sh
 
-# 3. Build clean-room adaptation-google-redfin, adaptation-google-redfin-configs,
+# 4. Build clean-room adaptation-google-redfin, adaptation-google-redfin-configs,
 #    and linux-modules-google-redfin .deb packages
 ./scripts/build-deb.sh
 
-# 4. Populate & SHA256-verify the internal APT repo (official Droidian api34 .debs,
+# 5. Populate & SHA256-verify the internal APT repo (official Droidian api34 .debs,
 #    libgbinder 1.1.45, droidian-camera 17, and local Pixel 5 packages)
 ./scripts/prepare-internal-apt.sh
 
-# 5. Build the Droidian 101 Trixie Phosh api34 LVM sparse userdata.img
+# 6. Build the Droidian 101 Trixie Phosh api34 LVM sparse userdata.img
 #    (clean release default: INJECT_SSH=0; set INJECT_SSH=1 only for local debug builds)
 ./scripts/build-rootfs.sh
 
-# 6. Assemble single-gzip-stream Boot Header v3 boot.img + vendor_boot.img (< 15 MiB budget)
+# 7. Assemble single-gzip-stream Boot Header v3 boot.img + vendor_boot.img (< 15 MiB budget)
+#    and generate out/flash/SHA256SUMS
 ./scripts/build-bootimg.sh
 ```
 

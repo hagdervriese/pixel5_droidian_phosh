@@ -10,6 +10,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IMAGE_NAME="${IMAGE_NAME:-droidian-redfin-builder:trixie}"
+CONTAINER_NAME="${CONTAINER_NAME:-}"
 APT_DIR="${ROOT_DIR}/workdir/apt"
 CACHE_DIR="${ROOT_DIR}/workdir/api34-cache"
 
@@ -101,7 +102,11 @@ cp -f "${CACHE_DIR}"/*.deb "${APT_DIR}/"
 cp -f "${ROOT_DIR}"/workdir/local-apt/*.deb "${APT_DIR}/"
 
 echo ">>> Indexing internal APT repository with Origin: Droidian..."
-podman run --rm \
+PODMAN_ARGS=(--rm)
+if [[ -n "${CONTAINER_NAME}" ]]; then
+    PODMAN_ARGS+=(--name "${CONTAINER_NAME}")
+fi
+podman run "${PODMAN_ARGS[@]}" \
     -v "${ROOT_DIR}:/work" \
     "${IMAGE_NAME}" \
     bash -euo pipefail -c '

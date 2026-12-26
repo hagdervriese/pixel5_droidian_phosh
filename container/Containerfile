@@ -24,6 +24,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     curl \
     python3 \
+    perl \
+    make \
+    bc \
+    bison \
+    flex \
+    libssl-dev \
+    libelf-dev \
+    kmod \
+    lz4 \
     cpio \
     gzip \
     xz-utils \

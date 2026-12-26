@@ -7,6 +7,7 @@ set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 IMAGE_NAME="${IMAGE_NAME:-droidian-redfin-builder:trixie}"
+CONTAINER_NAME="${CONTAINER_NAME:-}"
 SRC_DIR="${ROOT_DIR}/workdir/nfcd-binder-plugin"
 DEV_CACHE="${ROOT_DIR}/workdir/nfcd-dev-cache"
 OUT_DIR="${ROOT_DIR}/workdir/local-apt"
@@ -69,7 +70,11 @@ for pkg in wanted:
 PYEOF
 
 echo ">>> Cross-compiling nfcd-binder-plugin ${DEB_VER} (arm64) inside container..."
-podman run --rm \
+PODMAN_ARGS=(--rm)
+if [[ -n "${CONTAINER_NAME}" ]]; then
+    PODMAN_ARGS+=(--name "${CONTAINER_NAME}")
+fi
+podman run "${PODMAN_ARGS[@]}" \
     -v "${ROOT_DIR}:/work" \
     -e "DEB_VER=${DEB_VER}" \
     "${IMAGE_NAME}" \
