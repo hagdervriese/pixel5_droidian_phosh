@@ -35,7 +35,7 @@ All hardware subsystems have been verified on physical Google Pixel 5 (`redfin`)
 
 1. **Unlocked Google Pixel 5 (`redfin`)** running stock **Android 14 (`UP1A.231105.001.B2`)** so `vendor`, `dtbo`, `modem`, `radio`, and bootloader match.
 2. **Host Linux PC** with `/dev/kvm`, rootless `podman`, `fastboot`, `python3`, `git`, and `mkbootimg`.
-3. **Verified Halium 14 Linux 4.19 kernel build** (`halium-14` branch of `android_kernel_google_redbull`, providing `boot.img`, `vendor_boot.img`, `vbmeta.img`, and compiled kernel modules tarball `device_redfin.tar.xz` via `UT_FLASH_DIR` / `UT_DEVICE_TAR` env vars).
+3. **Verified Halium 14 Linux 4.19 kernel build** from [android_kernel_google_redbull (`halium-14`, commit `2a607fea5`)](https://github.com/hagdervriese/android_kernel_google_redbull/tree/halium-14), providing `boot.img`, `vendor_boot.img`, `vbmeta.img`, and the compiled kernel modules tarball `device_redfin.tar.xz` (for example produced by [ubuntu-touch-redfin](https://github.com/hagdervriese/ubuntu-touch-redfin) or an equivalent Halium kernel build), passed via `UT_FLASH_DIR` and `UT_DEVICE_TAR`.
 
 ---
 
@@ -105,3 +105,19 @@ On first boot, Droidian's initramfs automatically expands `VG droidian` / `LV dr
 - **Bluetooth HID (`/dev/uhid`):** [72-pixel5-uhid.rules](adaptation-google-redfin/etc/udev/rules.d/72-pixel5-uhid.rules) sets `/dev/uhid` to `root:system 0660` so Debian Trixie's hardened `bluetooth.service` (which drops `CAP_DAC_OVERRIDE`) can attach BLE HID mice/keyboards.
 - **NFC AIDL:** [build-nfcd-plugin.sh](scripts/build-nfcd-plugin.sh) cross-compiles upstream `mer-hybris/nfcd-binder-plugin 1.2.2` with [nfcd-binder-plugin-st21nfc-wake-race.patch](patches/nfcd-binder-plugin-st21nfc-wake-race.patch); [90-pixel5.conf](adaptation-google-redfin/etc/systemd/system/nfcd.service.d/90-pixel5.conf) waits for `/dev/binder` `android.hardware.nfc.INfc/default` and starts Initiator polling via [nfcd-start-poll.sh](adaptation-google-redfin/usr/share/pixel5/nfcd-start-poll.sh).
 - **Camera & Smoothness:** [droidian-camera-wrap.sh](adaptation-google-redfin/usr/share/pixel5/droidian-camera-wrap.sh) inhibits GNOME idle sleep during recording; [20_pixel5_mps.gschema.override](adaptation-google-redfin/usr/share/glib-2.0/schemas/20_pixel5_mps.gschema.override) keeps `mobile-power-saver` from freezing `droidian-camera` or demoting Phosh; [perf-tune.py](adaptation-google-redfin/usr/share/pixel5/perf-tune.py) restores Pixel 5's `schedutil` rate limits and `0-7` cpusets on every screen wake.
+
+---
+
+## Upstream Sources & Licensing
+
+- **This repository:** Licensed under the [Apache License, Version 2.0](LICENSE).
+- **AOSP & LineageOS configuration files:** `audio_policy_configuration.xml`, `init.sm7250.rc`, and `70-redfin.rules` are derived from AOSP / LineageOS 21 `device_google_redbull` under Apache-2.0 (see [debian/copyright](adaptation-google-redfin/debian/copyright)).
+- **Linux 4.19 kernel (GPLv2):** [hagdervriese/android_kernel_google_redbull (`halium-14`)](https://github.com/hagdervriese/android_kernel_google_redbull/tree/halium-14)
+- **NFC AIDL binder plugin (BSD-3-Clause):** [mer-hybris/nfcd-binder-plugin (`1.2.2`)](https://github.com/mer-hybris/nfcd-binder-plugin)
+- **OS base & Halium 14 packages:** [Droidian](https://droidian.org/) (`101` / `next`), [Debian 13 Trixie](https://www.debian.org/), and [Halium](https://halium.org/)
+
+## Disclaimer
+
+This is an unofficial community port provided **"AS IS" without warranty of any kind**. Unlocking your bootloader and flashing custom system images will erase user data, may void your device warranty, and carries a risk of bricking your phone if instructions are not followed carefully. Always back up your data first and change the default Droidian user password (`1234`) after first boot.
+
+Google and Pixel are trademarks of Google LLC. This project is not affiliated with, endorsed by, or sponsored by Google LLC, Debian, or the Droidian project.
