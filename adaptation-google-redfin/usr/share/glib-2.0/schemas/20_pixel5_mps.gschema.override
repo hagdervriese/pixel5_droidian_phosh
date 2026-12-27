@@ -1,4 +1,7 @@
 [org.adishatz.Mps]
-suspend-apps-blacklist=['sm.puri.Chatty', 'org.gnome.clocks', 'io.gitlab.azymohliad.WatchMate', 'droidian-camera']
+suspend-apps-blacklist=['sm.puri.Chatty', 'org.gnome.clocks', 'io.gitlab.azymohliad.WatchMate']
 cpuset-blacklist=['mobile-power-saver.service', 'mobi.phosh.Shell.service']
 cpuset-topapp=['mobi.phosh.Shell.service']
+
+[org.gnome.desktop.datetime]
+automatic-timezone=false

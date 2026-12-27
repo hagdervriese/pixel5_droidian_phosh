@@ -1,3 +1,18 @@
+adaptation-google-redfin (0.1.8) trixie; urgency=medium
+
+  * Add screen-off power management to perf-tune.py (ScreenStateChanged):
+    - Pause ST21NFC RF polling (StopPollLoop + Powered=false) on screen off
+      and restore on screen wake if NFC was powered.
+    - Cleanly stop geoclue.service on screen off so Android gnss@2.1-service-qti
+      releases GPS hardware instead of draining power while frozen.
+    - Close droidian-camera cleanly if left open when locked and pause
+      camera.provider@2.7-service-google (SIGSTOP/SIGCONT) while screen is off.
+  * Remove droidian-camera from MPS suspend-apps-blacklist (idle inhibit during
+    active recording is already handled by droidian-camera-wrap.sh) and disable
+    automatic-timezone by default to prevent background GPS wakeups on unlock.
+
+ -- Pixel 5 Droidian Port <redfin@local>  Sun, 27 Dec 2026 08:06:00 +0100
+
 adaptation-google-redfin (0.1.7) trixie; urgency=medium
 
   * Add ModemManager.service.d/20-pixel5-after-ofono.conf ordering ofono2mm
