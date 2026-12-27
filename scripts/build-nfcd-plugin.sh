@@ -70,7 +70,7 @@ for pkg in wanted:
 PYEOF
 
 echo ">>> Cross-compiling nfcd-binder-plugin ${DEB_VER} (arm64) inside container..."
-PODMAN_ARGS=(--rm)
+PODMAN_ARGS=(--rm --log-driver=none)
 if [[ -n "${CONTAINER_NAME}" ]]; then
     PODMAN_ARGS+=(--name "${CONTAINER_NAME}")
 fi

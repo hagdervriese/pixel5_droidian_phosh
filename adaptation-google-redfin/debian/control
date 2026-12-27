@@ -2,7 +2,7 @@ Source: adaptation-google-redfin
 Maintainer: Pixel 5 Droidian Port <redfin@local>
 Section: metapackages
 Priority: optional
-Build-Depends: debhelper (>= 13)
+Build-Depends: debhelper-compat (= 13)
 Standards-Version: 4.6.2
 
 Package: adaptation-google-redfin

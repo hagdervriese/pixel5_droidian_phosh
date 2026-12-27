@@ -70,7 +70,7 @@ PYEOF
 fi
 
 UT_FLASH_REAL="$(realpath "${UT_FLASH_DIR}")"
-PODMAN_ARGS=(--rm)
+PODMAN_ARGS=(--rm --log-driver=none)
 if [[ -n "${CONTAINER_NAME}" ]]; then
     PODMAN_ARGS+=(--name "${CONTAINER_NAME}")
 fi

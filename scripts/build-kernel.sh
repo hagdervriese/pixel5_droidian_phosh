@@ -125,7 +125,7 @@ else
 fi
 
 # 3. Compile kernel, modules, vendor_ramdisk.img, vbmeta.img, and device_redfin.tar.xz inside container
-PODMAN_ARGS=(--rm)
+PODMAN_ARGS=(--rm --log-driver=none)
 if [[ -n "${CONTAINER_NAME}" ]]; then
     PODMAN_ARGS+=(--name "${CONTAINER_NAME}")
 fi

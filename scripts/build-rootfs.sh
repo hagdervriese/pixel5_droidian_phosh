@@ -24,7 +24,7 @@ cp -f "${ROOT_DIR}/recipes/build-redfin.yaml" "${ROOT_DIR}/workdir/build-redfin.
 # Stage 1: Build & cache official Droidian 101 Trixie api34 Phosh base tarball (once)
 if [ "${REBUILD_BASE}" = "1" ] || [ ! -f "${CACHE_TAR}" ]; then
     echo ">>> Stage 1: Building cached Droidian 101 api34 Phosh base tarball..."
-    STAGE1_ARGS=(--rm --device /dev/kvm -v "${ROOT_DIR}:/work" -w /work/workdir)
+    STAGE1_ARGS=(--rm --log-driver=none --device /dev/kvm -v "${ROOT_DIR}:/work" -w /work/workdir)
     if [[ -n "${CONTAINER_NAME}" ]]; then
         STAGE1_ARGS+=(--name "${CONTAINER_NAME}")
     fi
@@ -50,6 +50,7 @@ fi
 # Stage 2: Apply Pixel 5 adaptation, generate lean initrd, and build LVM sparse userdata.img
 PODMAN_ARGS=(
     --rm
+    --log-driver=none
     --device /dev/kvm
     -v "${ROOT_DIR}:/work"
     -w /work/workdir

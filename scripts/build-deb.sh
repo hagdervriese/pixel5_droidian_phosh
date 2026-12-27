@@ -17,7 +17,7 @@ mkdir -p "${APT_DIR}" "${ROOT_DIR}/workdir/build-deb"
 
 echo ">>> Building adaptation-google-redfin & linux-modules-google-redfin .debs inside ${IMAGE_NAME}..."
 
-PODMAN_ARGS=(--rm)
+PODMAN_ARGS=(--rm --log-driver=none)
 if [[ -n "${CONTAINER_NAME}" ]]; then
     PODMAN_ARGS+=(--name "${CONTAINER_NAME}")
 fi

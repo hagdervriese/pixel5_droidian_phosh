@@ -102,7 +102,7 @@ cp -f "${CACHE_DIR}"/*.deb "${APT_DIR}/"
 cp -f "${ROOT_DIR}"/workdir/local-apt/*.deb "${APT_DIR}/"
 
 echo ">>> Indexing internal APT repository with Origin: Droidian..."
-PODMAN_ARGS=(--rm)
+PODMAN_ARGS=(--rm --log-driver=none)
 if [[ -n "${CONTAINER_NAME}" ]]; then
     PODMAN_ARGS+=(--name "${CONTAINER_NAME}")
 fi
