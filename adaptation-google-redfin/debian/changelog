@@ -1,3 +1,13 @@
+adaptation-google-redfin (0.1.11) trixie; urgency=medium
+
+  * Add libnss-mdns to adaptation-google-redfin Depends so .local printer
+    hostnames resolve cleanly via mDNS instead of failing with (null):631.
+  * Add cups-browsed.service.d/20-pixel5-driverless.conf (-o CreateIPPPrinterQueues=Driverless)
+    so Wi-Fi IPP Everywhere / AirPrint printers automatically appear in CUPS
+    and GTK print dialogs without modifying Debian's cups-browsed.conf conffile.
+
+ -- Pixel 5 Droidian Port <redfin@local>  Thu, 31 Dec 2026 19:26:00 +0100
+
 adaptation-google-redfin (0.1.10) trixie; urgency=medium
 
   * Add cups-browsed and python3-gi-cairo to adaptation-google-redfin Depends

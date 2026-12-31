@@ -31,6 +31,7 @@ Depends: ${misc:Depends},
          nfcd,
          nfcd-binder-plugin (>= 1.2.2),
          cups-browsed,
+         libnss-mdns,
          python3-gi-cairo,
          python3
 Description: Droidian Halium 14 (api34) adaptation metapackage for Google Pixel 5 (redfin)
