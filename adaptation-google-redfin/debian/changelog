@@ -1,3 +1,11 @@
+adaptation-google-redfin (0.1.10) trixie; urgency=medium
+
+  * Add cups-browsed and python3-gi-cairo to adaptation-google-redfin Depends
+    so mDNS/IPP Everywhere network printer discovery and GTK4/Cairo print/PDF
+    rendering work out of the box.
+
+ -- Pixel 5 Droidian Port <redfin@local>  Thu, 31 Dec 2026 19:03:00 +0100
+
 adaptation-google-redfin (0.1.9) trixie; urgency=medium
 
   * Disable mobile-power-saver Bluetooth power-saving and prevent cgroup

@@ -30,6 +30,8 @@ Depends: ${misc:Depends},
          libgbinder (>= 1.1.45),
          nfcd,
          nfcd-binder-plugin (>= 1.2.2),
+         cups-browsed,
+         python3-gi-cairo,
          python3
 Description: Droidian Halium 14 (api34) adaptation metapackage for Google Pixel 5 (redfin)
  Installs the Droidian API 34 Hybris phone stack, Pixel 5 kernel modules,
