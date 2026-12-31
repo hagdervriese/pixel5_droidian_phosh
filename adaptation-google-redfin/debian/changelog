@@ -1,3 +1,12 @@
+adaptation-google-redfin (0.1.9) trixie; urgency=medium
+
+  * Disable mobile-power-saver Bluetooth power-saving and prevent cgroup
+    freezing of bluebinder.service and bluetooth.service on screen off in
+    20_pixel5_mps.gschema.override, avoiding VHCI/QTI HIDL desync and
+    br-connection-create-socket failures when reconnecting Bluetooth devices.
+
+ -- Pixel 5 Droidian Port <redfin@local>  Thu, 31 Dec 2026 17:13:00 +0100
+
 adaptation-google-redfin (0.1.8) trixie; urgency=medium
 
   * Add screen-off power management to perf-tune.py (ScreenStateChanged):

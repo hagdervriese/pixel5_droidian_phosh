@@ -1,4 +1,7 @@
 [org.adishatz.Mps]
+bluetooth-power-saving=false
+suspend-system-bluetooth-services=[]
+suspend-system-services-blacklist=['dbus.service', 'systemd-resolved.service', 'systemd-timesyncd.service', 'systemd-udevd.service', 'systemd-journald.service', 'systemd-logind.service', 'ofono.service', 'NetworkManager.service', 'ModemManager.service', 'NetworkManager-dispatcher.service', 'wpa_supplicant.service', 'phosh.service', 'ssh.service', 'sensorfwd.service', 'iio-sensor-proxy.service', 'battery-input-manager.service', 'bluebinder.service', 'bluetooth.service']
 suspend-apps-blacklist=['sm.puri.Chatty', 'org.gnome.clocks', 'io.gitlab.azymohliad.WatchMate']
 cpuset-blacklist=['mobile-power-saver.service', 'mobi.phosh.Shell.service']
 cpuset-topapp=['mobi.phosh.Shell.service']
